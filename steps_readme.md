@@ -41,3 +41,4 @@ ONLY ONE OPTION left : MODIFIYING THE BOOT CODE LOGIC
 That is the project current stage
 
 qemu can 
+ simulate grub
