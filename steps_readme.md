@@ -85,7 +85,10 @@ EOF
 
 
 
-now after runing ventoy.img can now boots only linux isos, window10 and a half displayed HBCD_PE.iso.
+
+now after running: 
+
+ventoy.img can now boots only linux isos, window10 and a half displayed HBCD_PE.iso.
 
 
 now my new goal is to fix win11 not able to boot and (HBCD_PE.iso half displayed bottom showing grub menu)
