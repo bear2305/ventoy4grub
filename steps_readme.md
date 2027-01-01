@@ -40,5 +40,54 @@ ONLY ONE OPTION left : MODIFIYING THE BOOT CODE LOGIC
 -----------------------------------------------------
 That is the project current stage
 
-qemu can 
- simulate grubds
+i found a new way to run it with grub
+
+in grub menu press c
+
+and 
+type something like
+
+set root=(hd0,msdos5)
+linux16 /memdisk
+initrd16 /ventoy.img
+boot
+
+
+note  root is where the partition of my memdisk  and ventoy file is.
+
+
+
+to solve memdisk technical issue you have to modify ventoy.img
+assume ventoy.img is at directory /ventoy
+
+run :
+
+
+sudo bash <<'EOF'
+set -e
+[ -e /ventoy.img.bak ] || cp /ventoy.img /ventoy.img.bak
+m=$(mktemp -d); w=$(mktemp -d)
+mount -o loop,offset=$((36864*512)) /ventoy.img $m
+trap "umount $m" EXIT
+
+mkdir $w/root $w/hook
+cd $w/root && cpio -idm < $m/ventoy/ventoy.cpio
+cd $w/hook && xz -dc $w/root/ventoy/hook.cpio.xz | cpio -idm
+
+sed -i 's/^VTOY_VLNK_BOOT=.*/VTOY_VLNK_BOOT=00/' hook/ventoy-hook-lib.sh
+grep '^VTOY_VLNK_BOOT' hook/ventoy-hook-lib.sh
+
+find ./hook | cpio -o -H newc --owner=root:root | xz > $w/root/ventoy/hook.cpio.xz
+cd $w/root && find . | cpio -o -H newc --owner=root:root > $w/ventoy.cpio
+cp $w/ventoy.cpio $m/ventoy/ventoy.cpio
+echo DONE
+EOF
+
+
+
+now after runing ventoy.img can now boots only linux isos, window10 and a half displayed HBCD_PE.iso.
+
+
+now my new goal is to fix win11 not able to boot and (HBCD_PE.iso half displayed bottom showing grub menu)
+
+
